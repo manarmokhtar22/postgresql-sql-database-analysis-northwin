@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Northwind Analytics Portal</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@500;700;800&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: 'Cairo', sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      color: #f8fafc;
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .launcher-card {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1px solid #334155;
+      border-radius: 20px;
+      padding: 48px 40px;
+      max-width: 520px;
+      width: 90%;
+      text-align: center;
+      box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.6);
+      backdrop-filter: blur(12px);
+    }
+    .badge {
+      display: inline-block;
+      background: rgba(56, 189, 248, 0.15);
+      color: #38bdf8;
+      padding: 6px 14px;
+      border-radius: 999px;
+      font-size: 13px;
+      font-weight: 700;
+      margin-bottom: 16px;
+    }
+    h1 {
+      font-size: 30px;
+      font-weight: 800;
+      background: linear-gradient(90deg, #38bdf8, #818cf8, #34d399);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      margin-bottom: 12px;
+    }
+    p {
+      color: #94a3b8;
+      font-size: 15px;
+      margin-bottom: 30px;
+      line-height: 1.7;
+    }
+    button {
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #0f172a;
+      border: none;
+      padding: 15px 38px;
+      font-size: 17px;
+      font-weight: 800;
+      font-family: inherit;
+      border-radius: 12px;
+      cursor: pointer;
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      width: 100%;
+    }
+    button:hover:not(:disabled) {
+      transform: translateY(-2px);
+      box-shadow: 0 10px 25px rgba(56, 189, 248, 0.4);
+    }
+    button:disabled {
+      opacity: 0.65;
+      cursor: wait;
+    }
+    #status {
+      margin-top: 18px;
+      font-size: 14px;
+      font-weight: 700;
+      color: #38bdf8;
+      min-height: 24px;
+    }
+    #error-box {
+      display: none;
+      margin-top: 18px;
+      color: #fda4af;
+      background: rgba(244, 63, 94, 0.15);
+      border: 1px solid #f43f5e;
+      padding: 14px;
+      border-radius: 10px;
+      text-align: left;
+      direction: ltr;
+      white-space: pre-wrap;
+      font-family: monospace;
+      font-size: 12px;
+      max-height: 220px;
+      overflow-y: auto;
+    }
+  </style>
+</head>
+<body>
+
+  <div class="launcher-card">
+    <span class="badge">PostgreSQL Live Analytics</span>
+    <h1>Northwind Sales Dashboard</h1>
+    <p>اضغطي على الزرار لسحب أحدث البيانات من قاعدة البيانات وتوليد لوحة التحكم التفاعلية بملء الشاشة.</p>
+    <button id="btn">تشغيل وعرض الداشبورد</button>
+    <div id="status"></div>
+    <pre id="error-box"></pre>
+  </div>
+
+  <script>
+    const btn = document.getElementById("btn");
+    const status = document.getElementById("status");
+    const errorBox = document.getElementById("error-box");
+
+    btn.addEventListener("click", async () => {
+      btn.disabled = true;
+      status.textContent = "جاري سحب البيانات من PostgreSQL وبناء الرسوم البيانية...";
+      errorBox.style.display = "none";
+
+      try {
+        const res = await fetch("/generate", { method: "POST" });
+        const data = await res.json();
+
+        if (data.ok) {
+          status.textContent = "تم تجهيز الداشبورد بنجاح! جاري الفتح...";
+          window.location.href = "/report?t=" + Date.now();
+        } else {
+          status.textContent = "حدث خطأ أثناء الاتصال بقاعدة البيانات:";
+          errorBox.style.display = "block";
+          errorBox.textContent = data.error;
+          btn.disabled = false;
+        }
+      } catch (err) {
+        status.textContent = "تعذر الاتصال بالسيرفر المحلي.";
+        errorBox.style.display = "block";
+        errorBox.textContent = err.message;
+        btn.disabled = false;
+      }
+    });
+  </script>
+
+</body>
+</html>
